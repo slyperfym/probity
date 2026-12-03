@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createPublicClient, defineChain, getAddress, http, isAddress, type Address, type PublicClient } from "viem";
 
-import { ARC_TESTNET_CHAIN_ID } from "@/config/env";
+import { ARC_TESTNET_CHAIN_ID, publicEnv } from "@/config/env";
 import { contractAbis, contractAddresses, deploymentConfig } from "@/config/contracts";
 import { parseExternalReferenceMetadata } from "@/features/discovery/lib/external-reference-matching";
 import { mockMarkets } from "@/features/markets/data/mock-markets";
@@ -12,7 +12,7 @@ import type { MarketCategory, MarketOutcome, MarketStatus } from "@/features/mar
 const USDC_DECIMALS = 1_000_000;
 const ACTIVE_CACHE_MS = 120_000;
 const ACTIVE_CACHE_SECONDS = ACTIVE_CACHE_MS / 1000;
-const ARC_TESTNET_RPC_URL = "https://rpc.testnet.arc.network";
+const ARC_TESTNET_RPC_URL = publicEnv.rpcUrl;
 const MULTICALL3_ADDRESS = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const SUMMARY_READ_CONCURRENCY = 6;
 const summaryFunctionNames = [
