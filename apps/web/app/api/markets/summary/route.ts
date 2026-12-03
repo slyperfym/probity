@@ -11,6 +11,7 @@ import type { MarketCategory, MarketOutcome, MarketStatus } from "@/features/mar
 
 const USDC_DECIMALS = 1_000_000;
 const ACTIVE_CACHE_MS = 120_000;
+const MAX_STALE_MS = 300_000;
 const ACTIVE_CACHE_SECONDS = ACTIVE_CACHE_MS / 1000;
 const ARC_TESTNET_RPC_URL = publicEnv.rpcUrl;
 const MULTICALL3_ADDRESS = "0xcA11bde05977b3631167028862bE2a173976CA11";
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
     return summaryJson(markSummaryAsCached(cachedSummary.response), { cacheable: true });
   }
 
-  if (!shouldRefresh && cachedSummary) {
+  if (!shouldRefresh && cachedSummary && !isSummaryTooStale(cachedSummary.response)) {
     // For normal page reloads, serve stale summary immediately and refresh in the background.
     queueSummaryRefresh();
     return summaryJson(markSummaryAsCached(cachedSummary.response, [
@@ -114,7 +115,13 @@ export async function GET(request: Request) {
   }
 }
 
-async function loadContractSummary(marketFactoryAddress: Address) {
+function isSummaryTooStale(response: MarketSummaryResponse) {
+    const generatedAt = new Date(response.generatedAt).getTime();
+    
+  return Number.isNaN(generatedAt) || Date.now() - generatedAt > MAX_STALE_MS;
+}
+
+  async function loadContractSummary(marketFactoryAddress: Address) {
   if (!summaryLoadInFlight) {
     summaryLoadInFlight = getContractSummaryResponse(marketFactoryAddress)
       .then((latestResponse) => chooseStableSummary(latestResponse, lastSuccessfulSummary))
